@@ -81,6 +81,15 @@ public static partial class CS464Builder
         return prefab;
     }
 
+    // Power-ups spin and bob with PickupSpin too (a little faster and higher than a coin, so they read as different).
+    static void AddPowerSpin(GameObject go)
+    {
+        PickupSpin spin = go.AddComponent<PickupSpin>();
+        SetProp(spin, "degreesPerSecond", 120f);
+        SetProp(spin, "bobHeight", 0.15f);
+        SetProp(spin, "bobSpeed", 1.2f);
+    }
+
     static T Trigger<T>(GameObject go) where T : Collider
     {
         T c = go.AddComponent<T>();
@@ -143,8 +152,16 @@ public static partial class CS464Builder
             sc.radius = 0.6f;
             Coin cn = go.AddComponent<Coin>();
             SetProp(cn, "pickupEffect", pickupFx);
-            GameObject vis = Prim(PrimitiveType.Cylinder, "Visual", go.transform, Vector3.zero, new Vector3(0.7f, 0.06f, 0.7f), coin, false);
-            vis.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);   // a disc standing on its edge, so the spin shows
+            // Pivot turns and bobs (PickupSpin); the disc stands on its edge inside it, so the spin shows. The trigger stays on the root.
+            GameObject pivot = new GameObject("Pivot");
+            pivot.transform.SetParent(go.transform, false);
+            GameObject vis = Prim(PrimitiveType.Cylinder, "Visual", pivot.transform, Vector3.zero, new Vector3(0.7f, 0.06f, 0.7f), coin, false);
+            vis.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            PickupSpin spin = go.AddComponent<PickupSpin>();
+            SetProp(spin, "visual", pivot.transform);
+            SetProp(spin, "degreesPerSecond", 90f);
+            SetProp(spin, "bobHeight", 0.12f);
+            SetProp(spin, "bobSpeed", 1.5f);
             SavePrefab(go, "Coin");
         }
 
@@ -270,6 +287,7 @@ public static partial class CS464Builder
             pu.multiplier = 1.6f;
             pu.duration = 5f;
             SetProp(pu, "pickupEffect", powerFx);
+            AddPowerSpin(go);
             Prim(PrimitiveType.Sphere, "Orb", go.transform, Vector3.zero, Vector3.one * 0.7f, speedMat, false);
             Prim(PrimitiveType.Cube, "Bolt", go.transform, Vector3.zero, new Vector3(0.15f, 1.1f, 0.15f), speedMat, false).transform.localRotation = Quaternion.Euler(0f, 0f, 25f);
             SavePrefab(go, "PowerUp_Speed");
@@ -281,6 +299,7 @@ public static partial class CS464Builder
             PowerUp pu = go.AddComponent<PowerUp>();
             pu.type = PowerUpType.Shield;
             SetProp(pu, "pickupEffect", powerFx);
+            AddPowerSpin(go);
             Prim(PrimitiveType.Sphere, "Orb", go.transform, Vector3.zero, Vector3.one * 0.8f, shieldMat, false);
             SavePrefab(go, "PowerUp_Shield");
         }

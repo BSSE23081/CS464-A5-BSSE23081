@@ -38,6 +38,7 @@ public static partial class CS464Builder
         pCheckpoint = Load("Checkpoint"); pSpeed = Load("PowerUp_Speed"); pShield = Load("PowerUp_Shield");
         pKill = Load("KillZone"); pGM = Load("GameManager"); pHud = Load("HUD");
         pSfx = Load("SfxPlayer"); pMusic = Load("PersistentMusic"); pLoader = Load("LevelLoader");
+        pDoor = Load("Door"); pStats = Load("Stats");
     }
 
     static GameObject Load(string name)
@@ -96,6 +97,7 @@ public static partial class CS464Builder
         playerGo = null;
         sceneCenterX = 0f;
         sceneCenterZ = 0f;
+        PolishBegin();
     }
 
     static string ColorKey(Color c)
@@ -131,7 +133,11 @@ public static partial class CS464Builder
 
     static void Coin(float x, float z, float top = 0f)
     {
-        Inst(pCoin, tCoins, new Vector3(x, top + 0.8f, z));
+        GameObject c = Inst(pCoin, tCoins, new Vector3(x, top + 0.8f, z));
+        // Each coin gets its own bob phase (1.1 rad apart), so a row of them is visibly out of step.
+        SetProp(c.GetComponent<PickupSpin>(), "bobPhase", coinCount * 1.1f);
+        Rec(c.GetComponent<PickupSpin>());
+        coinCount++;
     }
 
     // A coin on a hazard must be reachable only by JUMPING over it. The ball's jump rises 2.15 m (v = 6.5 m/s, g = 9.81), so its centre
@@ -325,6 +331,9 @@ public static partial class CS464Builder
 
         // EventSystem, so the buttons can be clicked (the HUD's EventSystemGuard double-checks it at run time).
         AddEventSystem();
+
+        // Assignment 05: the look, the door, the intro, the pool, FrameStats, Batching Static.
+        PolishScene(sceneName);
 
         string path = SceneDir + "/" + sceneName + ".unity";
         EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), path);

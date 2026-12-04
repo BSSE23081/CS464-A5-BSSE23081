@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "CS464-A4-BSSE23081.slnx"
+    "dotnet.defaultSolution": "CS464-A5-BSSE23081.slnx"
 }
