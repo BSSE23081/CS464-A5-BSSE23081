@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 1229189954294779511}
   - component: {fileID: 2202342586562463206}
   - component: {fileID: 2270676142945202650}
+  - component: {fileID: 8511732367386558888}
   m_Layer: 0
   m_Name: PowerUp_Speed
   m_TagString: Untagged
@@ -161,9 +162,24 @@ MonoBehaviour:
   type: 0
   multiplier: 1.6
   duration: 5
-  spin: 90
-  bob: 0.15
   pickupEffect: {fileID: 7545738612521446909, guid: b88a987c3423c3045be13dc1331846e3, type: 3}
+--- !u!114 &8511732367386558888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7113706878521423603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90be3ca4026d6154aa1f2f0258420ea8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickupSpin
+  degreesPerSecond: 120
+  bobHeight: 0.15
+  bobSpeed: 1.2
+  bobPhase: 0
+  visual: {fileID: 0}
 --- !u!1 &8712258246327511097
 GameObject:
   m_ObjectHideFlags: 0

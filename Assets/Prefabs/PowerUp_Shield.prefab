@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 395595048458818535}
   - component: {fileID: 2101902120164214329}
   - component: {fileID: 7487499534364017558}
+  - component: {fileID: 7941357982041085227}
   m_Layer: 0
   m_Name: PowerUp_Shield
   m_TagString: Untagged
@@ -160,6 +161,21 @@ MonoBehaviour:
   type: 1
   multiplier: 1.6
   duration: 5
-  spin: 90
-  bob: 0.15
   pickupEffect: {fileID: 7545738612521446909, guid: b88a987c3423c3045be13dc1331846e3, type: 3}
+--- !u!114 &7941357982041085227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7185353808555710914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90be3ca4026d6154aa1f2f0258420ea8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PickupSpin
+  degreesPerSecond: 120
+  bobHeight: 0.15
+  bobSpeed: 1.2
+  bobPhase: 0
+  visual: {fileID: 0}

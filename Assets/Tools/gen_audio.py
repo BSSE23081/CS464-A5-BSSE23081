@@ -52,6 +52,17 @@ for i, m in enumerate((69, 65, 62, 57)):
     place(l, (sine(note(m), 0.5, decay=3.5) + 0.5 * sine(note(m) * 2, 0.5, decay=5)), i * 0.3)
 save("sfx_lose", l)
 
+# ---------------------------------------------------------------- Assignment 05: the door's two events
+# Door_Open event, frame 1: the latch lets go - a short metallic click (two fast pitched ticks).
+latch = np.zeros(int(SR * 0.16))
+place(latch, sine(1900, 0.04, attack=0.0005, decay=90) + 0.6 * sine(2850, 0.04, attack=0.0005, decay=110), 0.0)
+place(latch, 0.7 * sine(1300, 0.05, attack=0.0005, decay=80), 0.045)
+save("sfx_door_open", latch, 0.7)
+# Door_Close event, frame 35: the door meets its frame - a low thud with a short noise knock.
+n = int(SR * 0.4)
+thud = 1.1 * sweep(110, 45, 0.4, decay=9) + lowpass(rng.normal(size=n), 10) * env(n, decay=22)
+save("sfx_door_shut", thud, 0.85)
+
 # ---------------------------------------------------------------- world loops (whole cycles, so they loop with no click)
 x = t(2.0)
 hum = (np.sin(2 * np.pi * 110 * x) + 0.5 * np.sin(2 * np.pi * 165 * x)) * (0.85 + 0.15 * np.sin(2 * np.pi * 2 * x))   # two soft sines, gentle 2 Hz swell

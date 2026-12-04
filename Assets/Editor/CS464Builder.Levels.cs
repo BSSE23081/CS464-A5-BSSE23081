@@ -25,6 +25,7 @@ public static partial class CS464Builder
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
         BuildPrefabs();
+        BuildDoor();            // Assignment 05: Door_Open, Door_Close, Door.controller and the Door prefab
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         LoadPrefabs();
@@ -48,7 +49,7 @@ public static partial class CS464Builder
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         EditorSceneManager.OpenScene(SceneDir + "/MainMenu.unity");
-        EditorUtility.DisplayDialog("CS464", "Done. MainMenu, Level01 to Level05 and Credits are built and in the Build Profiles scene list.\n\nOpen MainMenu and press Play. The Console has the palette's measured contrast ratios.", "OK");
+        EditorUtility.DisplayDialog("CS464", "Done. MainMenu, Level01 to Level05 and Credits are built and in the Build Profiles scene list.\n\nNext: CS464 > A5 > Bake Lighting (Levels 1, 2 and 4 have baked or mixed lamps). Then open MainMenu and press Play. The Console has each level's look and the palette's contrast ratios.", "OK");
     }
 
     [MenuItem("CS464/Print Palette Report")]
@@ -97,6 +98,7 @@ public static partial class CS464Builder
         Coin(-2, 15, 3f); Coin(0, 15, 3f); Coin(2, 15, 3f);
 
         StartAt(0, -7);
+        Lamp("Ledge lamp", new Vector3(0f, 6.2f, 15f), "#FFD9A0", 2.5f, 6f, LightmapBakeType.Baked, LightShadows.Soft);   // lights the high ledge: where the level wants you to look
         Finish("Level01", new Config
         {
             title = "Level 1",
@@ -134,6 +136,8 @@ public static partial class CS464Builder
         CheckpointAt(0, 19.5f);
         GoalAt(12, 38);
         StartAt(0, 0);
+        Lamp("Goal lamp", new Vector3(12f, 3.2f, 38f), "#FFB060", 2.5f, 5f, LightmapBakeType.Mixed, LightShadows.Soft);
+        Lamp("Checkpoint lamp", new Vector3(0f, 3.2f, 19.5f), "#FFC890", 2f, 4f, LightmapBakeType.Mixed, LightShadows.None);
         Finish("Level02", new Config
         {
             title = "Level 2",
@@ -178,6 +182,7 @@ public static partial class CS464Builder
             new Vector2(-12, 27), new Vector2(0, 27), new Vector2(12, 27));
 
         StartAt(-12, 2);
+        Campfire(3f, 3f);                                   // the one warm thing in a dark level: a realtime flickering lamp, range 9
         Finish("Level03", new Config
         {
             title = "Level 3",
@@ -215,6 +220,7 @@ public static partial class CS464Builder
         CheckpointAt(0, 33);
         GoalAt(0, 45);
         StartAt(0, 0);
+        Lamp("Goal lamp", new Vector3(0f, 3.2f, 45f), "#9FE0FF", 2.5f, 7f, LightmapBakeType.Baked, LightShadows.Soft);
         Finish("Level04", new Config
         {
             title = "Level 4",
@@ -268,6 +274,7 @@ public static partial class CS464Builder
             new Vector2(-10, 0), new Vector2(-15, 0), new Vector2(-20, 0));
 
         StartAt(0, -20);
+        Lamp("Storm lamp", new Vector3(0f, 5f, 0f), "#B8C8E8", 3f, 12f, LightmapBakeType.Realtime, LightShadows.None, true);   // flickers like lightning behind cloud
         Finish("Level05", new Config
         {
             title = "Level 5",

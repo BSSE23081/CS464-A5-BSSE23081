@@ -54,6 +54,9 @@ public class GameManager : MonoBehaviour
 
     void Awake()
     {
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = 60;
+
         Instance = this;      // Lecture 06 slide 29: set in Awake, so every Start can use it
         Time.timeScale = 1f;  // a level always starts running, even after a frozen win or loss
     }
