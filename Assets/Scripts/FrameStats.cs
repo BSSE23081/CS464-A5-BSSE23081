@@ -1,3 +1,4 @@
+using TMPro;
 using Unity.Profiling;
 using UnityEngine;
 
@@ -5,6 +6,10 @@ using UnityEngine;
 // the Profiler already keeps. Measure in a DEVELOPMENT BUILD on the machine it will be marked on: the editor's overhead is in
 // every number it prints, and "GC Allocated In Frame" exists only in the Editor and in Development Builds.
 // A misspelt counter name reads 0 forever with no error, so the names below are spelt exactly.
+//
+// The text is a TextMeshPro label on its own overlay canvas, refreshed four times a second. (The first version drew it with
+// OnGUI: IMGUI allocates a few hundred bytes on every call, twice a frame, so the overlay was the biggest allocator in the
+// Profiler's own capture. A label that is only touched when it changes allocates nothing in between.)
 public class FrameStats : MonoBehaviour
 {
     [SerializeField] int batchesWarn = 100;
@@ -13,10 +18,32 @@ public class FrameStats : MonoBehaviour
 
     ProfilerRecorder batches;
     ProfilerRecorder gcAlloc;
+    TMP_Text label;
     float smoothMs = 16.7f;
     float nextTextAt;
-    string text = "";
-    bool shown = true;
+
+    void Awake()
+    {
+        if (!Debug.isDebugBuild) { enabled = false; return; }    // the editor and Development Builds only
+
+        GameObject canvasGo = new GameObject("FrameStatsCanvas");
+        canvasGo.transform.SetParent(transform, false);
+        Canvas canvas = canvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 1000;
+
+        GameObject textGo = new GameObject("Text");
+        textGo.transform.SetParent(canvasGo.transform, false);
+        label = textGo.AddComponent<TextMeshProUGUI>();
+        label.fontSize = 18f;
+        label.alignment = TextAlignmentOptions.Top;
+        label.raycastTarget = false;
+        RectTransform rt = label.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);     // top centre: the HUD owns both top corners
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -8f);
+        rt.sizeDelta = new Vector2(520f, 90f);
+    }
 
     void OnEnable()
     {
@@ -33,26 +60,21 @@ public class FrameStats : MonoBehaviour
     void Update()
     {
         smoothMs += (Time.unscaledDeltaTime * 1000f - smoothMs) * 0.1f;   // about the last ten frames: a number that jitters is unreadable
+        if (label == null) return;
+
 #if ENABLE_INPUT_SYSTEM
         var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb != null && kb.f3Key.wasPressedThisFrame) shown = !shown;
+        if (kb != null && kb.f3Key.wasPressedThisFrame) label.enabled = !label.enabled;
 #else
-        if (Input.GetKeyDown(toggleKey)) shown = !shown;
+        if (Input.GetKeyDown(toggleKey)) label.enabled = !label.enabled;
 #endif
-    }
 
-    // Four labels a second, not every frame: building a string allocates, and an overlay that rebuilt it every call
-    // would be the garbage it is there to catch. OnGUI runs at least twice a frame, so the string is built when due and reused.
-    void OnGUI()
-    {
-        if (!shown || !Debug.isDebugBuild) return;     // the editor and Development Builds only
-        if (Time.unscaledTime >= nextTextAt)
-        {
-            nextTextAt = Time.unscaledTime + 0.25f;
-            text = $"{smoothMs:0.0} ms  ({1000f / Mathf.Max(smoothMs, 0.1f):0} fps)\n"
-                 + $"batches      {batches.LastValue}{(batches.LastValue > batchesWarn ? "  <- high" : "")}\n"
-                 + $"GC this frame  {gcAlloc.LastValue} B{(gcAlloc.LastValue > gcWarn ? "  <- high" : "")}";
-        }
-        GUI.Label(new Rect(12, 12, 320, 80), text);
+        if (Time.unscaledTime < nextTextAt) return;       // four labels a second: building a string allocates
+        nextTextAt = Time.unscaledTime + 0.25f;
+        long b = batches.LastValue;
+        long g = gcAlloc.LastValue;
+        label.text = $"{smoothMs:0.0} ms  ({1000f / Mathf.Max(smoothMs, 0.1f):0} fps)\n"
+                   + $"batches  {b}{(b > batchesWarn ? "  <- high" : "")}\n"
+                   + $"GC this frame  {g} B{(g > gcWarn ? "  <- high" : "")}";   // a few allocations, four times a second
     }
 }
